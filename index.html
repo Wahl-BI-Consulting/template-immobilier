@@ -73,7 +73,10 @@
   <p class="compte avec-js" id="compte" role="status"></p>
   <noscript><p>La recherche demande JavaScript. L’agence envoie la liste des biens à vendre et à louer sur simple appel au +41 21 000 00 00.</p></noscript>
   <div class="resultats avec-js">
-    <ul class="liste" id="liste"></ul>
+    <div>
+      <ul class="liste" id="liste"></ul>
+      <div class="barre" id="barre" role="region" aria-label="Comparaison" hidden><p role="status"></p><button type="button" class="lien">Annuler</button><button type="button" class="bouton">Comparer</button></div>
+    </div>
     <div class="vis-a-vis">
       <figure class="grand"><canvas id="grand" width="1240" height="800" role="img" aria-label="Maquette du bien choisi"></canvas>
         <figcaption><b id="grand-titre"></b> <span id="grand-soleil"></span></figcaption></figure>
@@ -154,6 +157,8 @@
 </main>
 
 <dialog class="fiche" id="fiche" aria-labelledby="fiche-titre"></dialog>
+<dialog class="fiche" id="duel" aria-labelledby="duel-titre"></dialog>
+<div class="feuille" id="feuille"></div>
 
 <footer class="pied">
   <p><b>Rive &amp; Associés</b><br>Quai des Esquisses 12, 1006 Lausanne</p>

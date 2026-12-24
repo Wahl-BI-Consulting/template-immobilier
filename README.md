@@ -7,11 +7,16 @@ Site de démonstration : Rive & Associés, agence immobilière fictive de Lausan
 
 ## Fichiers
 
-- `panorama.js` : maquette de la rive en WebGL 2 (géométrie, ombres portées, occlusion, reflets, course du soleil du 21 septembre à Lausanne). Le même code dessine la façade de chaque bien.
+- `panorama.js` : maquette de la rive en WebGL 2 (géométrie, ombres portées, occlusion, reflets, course du soleil à Lausanne aux 21 juin, 21 septembre et 21 décembre). Le même code dessine la façade de chaque bien.
 - `biens.js` : les neuf biens. Chaque étage est une suite de rangées `[profondeur, pièce, largeur, …]` ; la somme des pièces doit donner la surface annoncée.
-- `app.js` : panorama, recherche liée à la carte, fiche avec plan coté, tenue des charges, estimation.
+- `plans.js` : portes, fenêtres, escaliers et mobilier déduits de `biens.js`, dessinés à l'échelle, et taches de soleil au sol selon la date, l'heure et le débord au-dessus des fenêtres.
+- `app.js` : panorama, recherche liée à la carte, fiche d'un bien, comparaison de deux biens, feuille A4, rendez-vous `.ics`, tenue des charges, estimation.
 - `panorama.webp` : image de secours calculée par `panorama.js`, affichée avant le rendu, sans JavaScript ou sans WebGL 2. À refaire si la scène change.
 - `mentions-legales.html`, `404.html`, `style.css`, `polices/` (Manrope, licence SIL OFL).
+
+## Liens directs
+
+`#bien-<id>` ouvre une fiche, `#comparer-<id>-et-<id>` une comparaison (deux ventes ou deux locations). Les identifiants sont ceux de `biens.js` ; tout autre texte est ignoré.
 
 ## Règle de calcul des charges
 

@@ -185,13 +185,14 @@ export function rive() {
 /* Portrait d'un seul bâtiment, posé sur un sol clair */
 export function portrait(plan) {
   const m = new Maquette(plan.graine || 3); m.quad([-900, 0, 300], [900, 0, 300], [900, 0, -1500], [-900, 0, -1500], C.perle);
-  m.dans(0, 0, 0, .42, () => { m.boite(0, 0, 1, plan.l + 9, .25, 22, C.quai); m.dans(0, .25, 0, 0, () => plan.batir(m, C)); for (const [x, z, h] of plan.arbres) h > 9 ? m.peuplier(x, .25, z, h) : m.arbre(x, .25, z, h, h < 5 ? C.or : C.arbre2); });
+  m.dans(0, 0, 0, TOUR, () => { m.boite(0, 0, 1, plan.l + 9, .25, 22, C.quai); m.dans(0, .25, 0, 0, () => plan.batir(m, C)); for (const [x, z, h] of plan.arbres) h > 9 ? m.peuplier(x, .25, z, h) : m.arbre(x, .25, z, h, h < 5 ? C.or : C.arbre2); });
   return m;
 }
 
-/* ---------- Soleil du 21 septembre à Lausanne (46,5° N, 6,6° E, heure d'été) ---------- */
-export function soleil(heure, facade = 205) {
-  const lat = 46.5 * RAD, dec = .6 * RAD, H = (heure - 13.43) * 15 * RAD;
+/* ---------- Soleil à Lausanne (46,5° N, 6,6° E) : déclinaison et heure légale du midi solaire ---------- */
+export const SAISONS = { juin: { nom: "21 juin", dec: 23.44, midi: 13.59 }, septembre: { nom: "21 septembre", dec: .6, midi: 13.43 }, decembre: { nom: "21 décembre", dec: -23.44, midi: 12.53 } };
+export function soleil(heure, facade = 205, saison = SAISONS.septembre) {
+  const lat = 46.5 * RAD, dec = saison.dec * RAD, H = (heure - saison.midi) * 15 * RAD;
   const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
   const est = -Math.cos(dec) * Math.sin(H), nord = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(H);
   const azimut = (Math.atan2(est, nord) / RAD + 360) % 360, ecart = (azimut - facade) * RAD;
@@ -274,9 +275,9 @@ export class Rendu {
     [[3, 0], [3, 12], [4, 24]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); }); this.objet = { a, b, n: m.v.length / 10 };
   }
   // Fixe la lumière et le cadrage, puis peint tout ce qui ne bouge pas
-  peindre({ heure, facade, cam, cap = 0, angle, horizon, centre = 0, eau = true, zone = [0, -70, 125, 95], sommet = 75, brume = 150, voile = .00135, allume }) {
+  peindre({ heure, facade, cam, cap = 0, angle, horizon, centre = 0, eau = true, zone = [0, -70, 125, 95], sommet = 75, brume = 150, voile = .00135, allume, saison }) {
     const gl = this.gl, L = this.canvas.width, H = this.canvas.height; if (!this.im || this.im.l !== L || this.im.h !== H) { this.im?.jeter(); this.rf?.jeter(); this.im = this.image(L, H, true); this.rf = this.image(Math.max(1, L >> 1), Math.max(1, H >> 1)); }
-    const s = soleil(heure, facade), lu = lumiere(s.hauteur), f = 1 / Math.tan(angle * RAD / 2), a = L / H, mx = centre, my = 1 - 2 * horizon, pr = 1, lo = 3000, c = Math.cos(cap), n = Math.sin(cap);
+    const s = soleil(heure, facade, saison), lu = lumiere(s.hauteur), f = 1 / Math.tan(angle * RAD / 2), a = L / H, mx = centre, my = 1 - 2 * horizon, pr = 1, lo = 3000, c = Math.cos(cap), n = Math.sin(cap);
     const direct = lu.direct, P = [f / a, 0, 0, 0, 0, f, 0, 0, mx, my, -(lo + pr) / (lo - pr), -1, 0, 0, -2 * lo * pr / (lo - pr), 0];
     const V = [c, 0, n, 0, 0, 1, 0, 0, -n, 0, c, 0, -(c * cam[0] - n * cam[2]), -cam[1], -(n * cam[0] + c * cam[2]), 1], VP = produit(P, V);
     // Repère du soleil, ajusté à la zone construite
@@ -301,12 +302,14 @@ export class Rendu {
 }
 const produit = (a, b) => { const o = []; for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) o.push(a[l] * b[c * 4] + a[l + 4] * b[c * 4 + 1] + a[l + 8] * b[c * 4 + 2] + a[l + 12] * b[c * 4 + 3]); return o; };
 
-/* ---------- Cadrage d'un portrait et heures de soleil sur une façade ---------- */
-export function ensoleillement(facade) { // première et dernière heure où le soleil éclaire la façade, le 21 septembre
-  const h = []; for (let t = 6.5; t <= 20; t += 1 / 60) { const s = soleil(t, facade); if (s.hauteur > 0 && s.dir[2] > .02) h.push(t); } return [h[0], h[h.length - 1]];
+/* ---------- Heures de soleil sur une façade et cadrage d'un portrait ---------- */
+export function ensoleillement(facade, saison) { // intervalles où le soleil éclaire la façade, horizon dégagé
+  const o = []; let a = 0; for (let t = 4; t <= 23; t += 1 / 60) { const s = soleil(t, facade, saison), oui = s.hauteur > 0 && s.dir[2] > .02; if (oui && !a) a = t; if (!oui && a) { if (t - a > .2) o.push([a, t]); a = 0; } } return o;
 }
-export function cadrer(bien, forme, heure) {
-  if (heure === undefined) { let mieux = 9; for (let t = 9; t <= 18; t += .25) { const s = soleil(t, bien.azimut), n = -Math.abs(s.azimut - bien.azimut - 48) - Math.max(0, 22 - s.hauteur) * 1.5; if (n > (mieux.n ?? -1e9)) mieux = Object.assign(new Number(t), { n }); } heure = +mieux; }
-  const h = Math.max(bien.haut * 1.12, (bien.l + 9) / forme * .98), d = 62; // hauteur visible au droit du bâtiment
-  return { heure, vue: { cam: [0, 6.5, d], angle: 2 * Math.atan(h * 1.12 / 2 / d) / RAD, horizon: Math.min(.5, .1 + 7.4 / (h * 1.12)), eau: false, zone: [0, 0, 46, 46], sommet: 40, brume: 70, voile: .014 } };
+const TOUR = .42; // la maquette tourne de 24° pour montrer un angle : la lumière tourne avec elle
+export function cadrer(bien, forme, heure, saison) {
+  const nord = bien.azimut + TOUR / RAD;
+  if (heure === undefined) { let mieux = -1e9; for (let t = 9; t <= 18; t += .25) { const s = soleil(t, nord, saison), n = -Math.abs(Math.abs(s.azimut - bien.azimut + 8) - 40) - Math.max(0, 24 - s.hauteur) * 1.5 - (s.azimut > bien.azimut ? 9 : 0); if (n > mieux) { mieux = n; heure = t; } } }
+  const h = Math.max(bien.haut * 1.12, (bien.l + 9) / forme * .98), d = 62, s = soleil(heure, nord, saison); // hauteur visible au droit du bâtiment
+  return { heure, vue: { facade: nord, saison, allume: s.azimut > 180 ? .74 * (1 - doux(-6, 20, s.hauteur)) : 0, cam: [0, 6.5, d], angle: 2 * Math.atan(h * 1.12 / 2 / d) / RAD, horizon: Math.min(.5, .1 + 7.4 / (h * 1.12)), eau: false, zone: [0, 0, 46, 46], sommet: 40, brume: 70, voile: .014 } };
 }
