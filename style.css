@@ -55,7 +55,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 select,input[type=text],input[type=email]{width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:2px solid var(--encre);border-radius:0;background:transparent;font-weight:800;font-size:17px}
 select{appearance:none;padding-right:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2316233F' stroke-width='2.2'/%3E%3C/svg%3E") right 4px center no-repeat;text-overflow:ellipsis;cursor:pointer}
 select option{color:var(--encre);background:#fff}
-.biens h2{margin-top:112px;scroll-margin-top:150px}.rang{scroll-margin:130px 0 20px}.promesse{margin-top:18px;font-size:19px;max-width:44em}.compte{margin:8px 0 34px;color:var(--gris)}
+.biens h2{margin-top:112px;scroll-margin-top:150px}.rang{scroll-margin:130px 0 20px}.promesse{margin-top:18px;font-size:19px}.compte{margin:8px 0 34px;color:var(--gris)}
 .resultats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0 64px;align-items:start}
 .rang{display:grid;grid-template-columns:154px 1fr auto;gap:0 22px;align-items:center;width:calc(100% + 18px);margin-left:-18px;padding:14px 0 14px 18px;border:0;border-bottom:1px solid var(--trait);background:none;text-align:left;cursor:pointer}
 .rang canvas{width:154px;height:110px;display:block}
