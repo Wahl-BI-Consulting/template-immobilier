@@ -4,7 +4,7 @@
 const RAD = Math.PI / 180;
 const teinte = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
 const hasard = (g) => () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const C = Object.fromEntries(Object.entries({ blanc: "#F7F5F1", perle: "#E3E6EC", sable: "#EFE0C8", rose: "#EBC9B6", brique: "#B4492F", tuile: "#A2452E", ardoise: "#38486E", encre: "#1E2C4E", pierre: "#CBC8C4", quai: "#D8D9DE", vigne: "#B9A44C", vigne2: "#8F9148", terre: "#D9C89F", pre: "#C6C48E", arbre: "#54678F", arbre2: "#7488AE", or: "#D59A3C", verre: "#26375E", bois: "#A9713F", jaune: "#F2C24B" }).map(([k, v]) => [k, teinte(v)]));
+const C = Object.fromEntries(Object.entries({ blanc: "#F7F5F1", perle: "#E3E6EC", sable: "#EFE0C8", rose: "#EBC9B6", brique: "#B4492F", tuile: "#A2452E", ardoise: "#38486E", encre: "#1E2C4E", pierre: "#CBC8C4", quai: "#D8D9DE", vigne: "#B9A44C", vigne2: "#8F9148", terre: "#D9C89F", pre: "#C6C48E", arbre: "#54678F", arbre2: "#7488AE", or: "#D59A3C", verre: "#26375E", bois: "#A9713F", jaune: "#F2C24B", lac: "#2C4C8E", lac2: "#4069AC", roche: "#33466F", roche2: "#26375E" }).map(([k, v]) => [k, teinte(v)]));
 
 /* ---------- Géométrie ---------- */
 export class Maquette {
@@ -189,6 +189,34 @@ export function portrait(plan) {
   return m;
 }
 
+/* Coteau en coupe, de la vigne au lac : six terrasses de l mètres, chacune plus basse de `pas`. Le plan z = 0 est la tranche.
+   Tout est posé FOND mètres au-dessus de zéro pour que l'ombre ambiante couvre aussi la roche. */
+export const QUAI = 5.8, FOND = 20; // le quai s'arrête dans la sixième terrasse, le lac commence là
+export function coteau(l, pas, gauche, droite) {
+  const m = new Maquette(5), r = m.r, P = 12, rive = QUAI * l, fin = droite + 30, sol = (i) => (5 - i) * pas + 1.4, pose = (x, i, z, f) => m.dans(x, sol(i), z, 0, f);
+  m.dans(0, FOND, 0, 0, () => {
+    for (let i = 0; i < 6; i++) {
+      const a = i ? i * l : gauche, b = i < 5 ? (i + 1) * l : rive, y = sol(i), x = (a + b) / 2;
+      m.boite(x, -FOND, -P / 2, b - a, y + FOND - .5, P, C.encre); m.boite(x, y - .5, -P / 2, b - a, .5, P, i < 5 ? C.terre : C.quai);
+      // Mur de pierre sèche par assises, chaperon, puis escalier vers la terrasse du dessous
+      for (let k = 0, n = 6; k < n; k++) m.boite(b - .28 + r() * .09, y - pas - .1 + k * (pas + .3) / n, -P / 2, .62, (pas + .3) / n - .04, P + .04, [C.pierre, C.quai, C.sable][Math.floor(r() * 3)]); m.boite(b - .26, y + .2, -P / 2, .84, .16, P + .1, C.quai);
+      if (i < 5) for (let k = 0, n = 7; k < n; k++) m.boite(b + .3 + k * .42, y - pas, -1.7, .42, pas * (1 - (k + 1) / (n + 1)), 1.5, C.quai);
+      if (i < 5) for (let q = 0; q < 5; q++) for (let v = a + 1.6 + (i ? 2 : 0); v < b - 1.6; v += 2.7) if (!(i === 2 && v > b - 6 && q > 1) && !(i === 4 && q) && !(v > -35 && v < -17 && q) && r() > .03) m.tronc(v + (q % 2) * .5, y, -3.6 - q * 1.7, 2.5, .62, 2.3, .4, 1.05 + r() * .25, (i + q) % 3 ? C.vigne : C.vigne2);
+    }
+    // Bancs de roche dans la tranche, parallèles à la pente
+    const pente = (x) => sol(0) - Math.max(0, x / l) * pas; for (const [h, e, c] of [[7.2, .9, C.roche], [10, 2.1, C.roche2], [13.6, .5, C.roche], [15.4, 1.5, C.roche2]]) for (let x = gauche; x < rive; x += l) { const b = Math.min(x + l, rive), o = (u) => pente(u) - h + .5 * Math.sin(u * .13 + h); m.quad([x, o(x) - e, .03], [b, o(b) - e, .03], [b, o(b), .03], [x, o(x), .03], c); }
+    // Un cabanon de vigne, des cyprès, la maison à vendre au-dessus du quai
+    pose(3 * l - 3.4, 2, -8.6, () => m.maison({ l: 3.6, p: 3.2, etages: 1, n: 1, h: 2.4, volets: C.ardoise, mur: C.blanc }));
+    pose(4.5 * l + .6, 4, -7.6, () => m.maison({ l: 9.4, p: 7, etages: 2, n: 3, mur: C.sable, volets: C.brique })); pose(-26, 0, -7, () => m.maison({ l: 11, p: 7, n: 4, mur: C.blanc, volets: C.ardoise }));
+    for (const [x, i, z, h] of [[-10, 0, -9.5, 9], [3.35 * l, 3, -10.4, 10], [3.52 * l, 3, -10.8, 8]]) m.peuplier(x, sol(i), z, h);
+    for (const [x, i, z, h, c] of [[-15, 0, -8, 6.5, C.or], [-39, 0, -7, 7.5, C.arbre2], [4.93 * l, 4, -4.4, 4.6, C.or], [5.3 * l, 5, -8.6, 6.2, C.arbre2], [5.18 * l, 5, -4.6, 4.8, C.or]]) m.arbre(x, sol(i), z, h, c);
+    // Le lac et sa tranche, un ponton, un voilier, le vapeur quand la page est assez large
+    m.boite((rive + fin) / 2, -FOND, -15, fin - rive, FOND, 30, C.lac); m.quad([rive, .03, 0], [fin, .03, 0], [fin, .03, -30], [rive, .03, -30], C.lac2); m.quad([rive, -.35, .03], [fin, -.35, .03], [fin, .03, .03], [rive, .03, .03], C.lac2);
+    m.boite(rive + 2.6, .35, -3.4, 5, .22, 1.7, C.bois); for (const u of [1, 4.4]) m.boite(rive + u, -.4, -2.7, .22, 1.3, .22, C.encre);
+    m.voilier(rive + 7.6, -10, .3, 1); if (droite > rive + 30) { m.vapeur(rive + 37, -17, .06); m.voilier(rive + 14, -24, -.4, 1); }
+  }); return m;
+}
+
 /* ---------- Soleil à Lausanne (46,5° N, 6,6° E) : déclinaison et heure légale du midi solaire ---------- */
 export const SAISONS = { juin: { nom: "21 juin", dec: 23.44, midi: 13.59 }, septembre: { nom: "21 septembre", dec: .6, midi: 13.43 }, decembre: { nom: "21 décembre", dec: -23.44, midi: 12.53 } };
 export function soleil(heure, facade = 205, saison = SAISONS.septembre) {
@@ -312,4 +340,9 @@ export function cadrer(bien, forme, heure, saison) {
   if (heure === undefined) { let mieux = -1e9; for (let t = 9; t <= 18; t += .25) { const s = soleil(t, nord, saison), n = -Math.abs(Math.abs(s.azimut - bien.azimut + 8) - 40) - Math.max(0, 24 - s.hauteur) * 1.5 - (s.azimut > bien.azimut ? 9 : 0); if (n > mieux) { mieux = n; heure = t; } } }
   const h = Math.max(bien.haut * 1.12, (bien.l + 9) / forme * .98), d = 62, s = soleil(heure, nord, saison); // hauteur visible au droit du bâtiment
   return { heure, vue: { facade: nord, saison, allume: s.azimut > 180 ? .74 * (1 - doux(-6, 20, s.hauteur)) : 0, cam: [0, 6.5, d], angle: 2 * Math.atan(h * 1.12 / 2 / d) / RAD, horizon: Math.min(.5, .1 + 7.4 / (h * 1.12)), eau: false, zone: [0, 0, 46, 46], sommet: 40, brume: 70, voile: .014 } };
+}
+// Projection oblique : à z = 0, un mètre vaut `ech` pixels et (x0, y0) tombe au centre ; la profondeur monte vers la droite
+export function cadrerCoupe(large, haut, ech, x0, y0) {
+  const d = 420, cam = [x0 + d * .34, y0 + FOND + d * .4, d], h = haut / ech / 2 / d, l = large / ech / 2 / d;
+  return { heure: 15.25, facade: 270, cam, angle: 2 * Math.atan(h) / RAD, horizon: (1 + .4 / h) / 2, centre: -.34 / l, eau: false, zone: [x0, -14, large / ech / 2 + 14, 30], sommet: 62, brume: 1e4, allume: 0 };
 }

@@ -1,5 +1,5 @@
 // Rive & Associés : panorama, recherche liée à la carte, fiches, tenue des charges, estimation.
-import { Rendu, rive, portrait, cadrer, soleil, ensoleillement, SAISONS } from "./panorama.js";
+import { Rendu, rive, portrait, cadrer, coteau, cadrerCoupe, QUAI, soleil, ensoleillement, SAISONS } from "./panorama.js";
 import { plan, taches, dessinTaches } from "./plans.js";
 import { BIENS } from "./biens.js";
 
@@ -299,8 +299,23 @@ function immeuble() {
   photographier({ l: 21, haut: 25, azimut: 205, arbres: [[-14, 8, 6], [14, 9, 6.5]], batir: (m, C) => m.belleEpoque({ l: 21, etages: 4, n: 7, mur: C.sable, volets: C.brique }) }, c, 19.75);
 }
 
+/* ---------- Coteau de la section Vendre : chaque terrasse tombe exactement sous son étape ---------- */
+function dessinerCoteau() {
+  const c = $("#coteau"), s = $("#vendre"); if (!studio) return; const R = c.getBoundingClientRect(), S = $$(".terrasses b", s).map((b) => b.getBoundingClientRect()), d = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3.4e6 / (R.width * R.height))), M = 14;
+  let ech, x, y, pas; if (matchMedia("(min-width:921px)").matches) { const o = $(".terrasses", s).getBoundingClientRect(); ech = o.width / 6 / M; x = o.left - R.left; pas = S[1].top - S[0].top; y = S[5].top - R.top - 16; }
+  else { ech = 10; pas = 30; x = R.width - 118 - QUAI * M * ech; y = R.height - 62; }
+  c.width = Math.round(R.width * d); c.height = Math.round(R.height * d); const g = -x / ech, x0 = g + R.width / ech / 2, y0 = 1.4 + (y - R.height / 2) / ech, w = studio.canvas;
+  w.width = c.width; w.height = c.height; studio.bien = null; studio.charger(coteau(M, pas / ech, g - 20, g + R.width / ech)); studio.peindre(cadrerCoupe(R.width, R.height, ech, x0, y0)); studio.composer(0);
+  const g2 = c.getContext("2d"); g2.drawImage(w, 0, 0); s.style.backgroundColor = `rgb(${g2.getImageData(2, 2, 1, 1).data.slice(0, 3).join(",")})`; s.classList.add("trace"); // le ciel continue sous le texte
+}
+function coteauAuBesoin() { // peint à l'approche de la section, puis à chaque changement de largeur
+  if (!studio) return; let vu = false, prevu = 0, large = 0; const s = $("#vendre");
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { vu = true; o.disconnect(); dessinerCoteau(); } }, { rootMargin: "900px" }).observe(s);
+  new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width * 7 + e.contentRect.height); if (vu && w !== large) { clearTimeout(prevu); prevu = setTimeout(dessinerCoteau, 160); } large = w; }).observe(s);
+}
+
 /* ---------- Menu et mise en route ---------- */
 const menu = $(".menu"), nav = $("#navigation"), deplier = (o) => { menu.setAttribute("aria-expanded", o); nav.classList.toggle("ouvert", o); };
 menu.addEventListener("click", () => deplier(menu.getAttribute("aria-expanded") !== "true")); nav.addEventListener("click", (e) => e.target.closest("a") && deplier(false));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("ouvert")) { deplier(false); menu.focus(); } });
-budgets(); carte(); immeuble(); chercher(); calculer(); suivreLien(); addEventListener("hashchange", suivreLien);
+budgets(); carte(); immeuble(); coteauAuBesoin(); chercher(); calculer(); suivreLien(); addEventListener("hashchange", suivreLien);

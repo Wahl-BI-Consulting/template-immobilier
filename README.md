@@ -7,7 +7,7 @@ Site de démonstration : Rive & Associés, agence immobilière fictive de Lausan
 
 ## Fichiers
 
-- `panorama.js` : maquette de la rive en WebGL 2 (géométrie, ombres portées, occlusion, reflets, course du soleil à Lausanne aux 21 juin, 21 septembre et 21 décembre). Le même code dessine la façade de chaque bien.
+- `panorama.js` : maquette de la rive en WebGL 2 (géométrie, ombres portées, occlusion, reflets, course du soleil à Lausanne aux 21 juin, 21 septembre et 21 décembre). Le même code dessine la façade de chaque bien et la coupe du coteau de la section Vendre, calée sur la largeur des colonnes.
 - `biens.js` : les neuf biens. Chaque étage est une suite de rangées `[profondeur, pièce, largeur, …]` ; la somme des pièces doit donner la surface annoncée.
 - `plans.js` : portes, fenêtres, escaliers et mobilier déduits de `biens.js`, dessinés à l'échelle, et taches de soleil au sol selon la date, l'heure et le débord au-dessus des fenêtres.
 - `app.js` : panorama, recherche liée à la carte, fiche d'un bien, comparaison de deux biens, feuille A4, rendez-vous `.ics`, tenue des charges, estimation.
