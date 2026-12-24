@@ -102,7 +102,7 @@ function choisir(id) {
   const b = BIENS.find((x) => x.id === id), g = $("#grand"), change = choisi !== id; choisi = id; $(".resultats").classList.toggle("vide", !b);
   $$(".rang").forEach((r) => r.classList.toggle("choisi", r.dataset.id === id)); $$(".repere").forEach((r) => r.classList.toggle("choisi", r.dataset.id === id)); $(".repere.choisi")?.parentNode.append($(".repere.choisi"));
   if (!b) return; if (change && g.offsetParent) photographier(b, g);
-  g.setAttribute("aria-label", `Maquette : ${b.titre}, ${b.lieu}`); $("#grand-titre").textContent = `${b.lieu}, ${b.quartier}`; $("#grand-soleil").textContent = `Façade ${point(b.azimut)}, au soleil ${plage(b)} fin septembre`;
+  g.setAttribute("aria-label", `Maquette : ${b.titre}, ${b.lieu}`); $("#grand-titre").textContent = `${b.lieu}, ${b.quartier}`; $("#grand-soleil").textContent = `Façade ${point(b.azimut)}, au soleil ${plage(b)} fin septembre`;
 }
 const plage = (b) => { const [[a, z]] = ensoleillement(b.azimut); return `de ${heureFr(a, 5)} à ${heureFr(z, 5)}`; };
 form.addEventListener("change", (e) => { if (e.target.name === "mode") { budgets(); paire = []; } chercher(); });
@@ -115,12 +115,12 @@ liste.addEventListener("click", (e) => { const r = e.target.closest(".rang"); if
 const jourFr = (d, o = { weekday: "long", day: "numeric", month: "long" }) => d.toLocaleDateString("fr-CH", o).replace(/(^| )1 /, "$11er "), trouver = (id) => BIENS.find((b) => b.id === id);
 const libre = (b) => { const d = new Date(); return jourFr(new Date(d.getFullYear(), d.getMonth() + b.libre, 1, 12), { day: "numeric", month: "long", year: "numeric" }); };
 const faits = (b) => [["Type", b.type], ["Pièces", virgule(b.pieces)], ["Surface", `${b.m2}${NB}m²${b.mode === "vente" ? `, soit ${chf(b.prix / b.m2)} par m²` : ""}`],
-  ["Charges", b.mode === "location" ? `Acompte de ${chf(b.charges)}, soit ${chf(b.prix + b.charges)} par mois en tout` : b.charges ? `Copropriété : ${chf(b.charges)} par mois` : "Pas de copropriété"],
-  ["Libre", `Dès le ${libre(b)}`], ["Bâtiment", `${b.annee}${NB}; chauffage ${b.chauffage.replace(/^(sondes|pompe)/, "par $1")}`], ["Énergie", `CECB : enveloppe ${b.cecb[0]}, bilan global ${b.cecb[1]}`], ["Avec", b.plus]];
+  ["Charges", b.mode === "location" ? `Acompte de ${chf(b.charges)}, soit ${chf(b.prix + b.charges)} par mois en tout` : b.charges ? `Copropriété : ${chf(b.charges)} par mois` : "Pas de copropriété"],
+  ["Libre", `Dès le ${libre(b)}`], ["Bâtiment", `${b.annee}${NB}; chauffage ${b.chauffage.replace(/^(sondes|pompe)/, "par $1")}`], ["Énergie", `CECB : enveloppe ${b.cecb[0]}, bilan global ${b.cecb[1]}`], ["Avec", b.plus]];
 const listeFaits = (l) => `<dl>${l.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`;
 const heures = (az, s) => ensoleillement(az, s).map(([a, z]) => `${heureFr(a, 5)} à ${heureFr(z, 5)}`).join(", puis ") || "aucun";
 const tableSoleil = (b) => `<table class="heures"><thead><tr><th scope="col">Soleil direct</th><th scope="col">Façade ${point(b.azimut)}</th><th scope="col">Arrière, ${point(b.azimut + 180)}</th></tr></thead><tbody>${Object.values(SAISONS).map((s) => `<tr><th scope="row">${s.nom}</th><td>${heures(b.azimut, s)}</td><td>${heures(b.azimut + 180, s)}</td></tr>`).join("")}</tbody></table>`;
-const HORIZON = "Calcul pour un horizon dégagé : les montagnes et les immeubles voisins ne sont pas comptés.";
+const HORIZON = "Calcul pour un horizon dégagé : les montagnes et les immeubles voisins ne sont pas comptés.";
 const plans = (b, ou) => b.niveaux.map((n, i) => ({ ...plan(b, i, ou, point(b.azimut)), no: i }));
 
 /* ---------- Soleil dans les pièces ---------- */
@@ -129,7 +129,7 @@ const enumerer = (l) => l.length > 1 ? `${l.slice(0, -1).join(", ")} et ${l[l.le
 function eclairerPlans(b, dessins, racine, heure, saison) { // pose les taches de lumière sur les plans et les raconte
   const tout = dessins.flatMap(({ d, no }) => { const l = taches(d, b, heure, saison); $(`.taches[data-no="${no}"]`, racine).innerHTML = dessinTaches(l); return l; });
   const quand = `Le ${saison.nom} à ${heureFr(heure)}`, s = soleil(heure, b.azimut, saison); if (s.hauteur <= 0) return `${quand}, le soleil ${heure < 12 ? "n’est pas encore levé" : "est couché"}.`;
-  if (!tout.length) return `${quand}, ${s.dir[2] > .1 ? "le soleil est trop haut ou trop rasant pour entrer : la façade reste protégée" : "aucune fenêtre ne reçoit de soleil direct"}.`;
+  if (!tout.length) return `${quand}, ${s.dir[2] > .1 ? "le soleil est trop haut ou trop rasant pour entrer : la façade reste protégée" : "aucune fenêtre ne reçoit de soleil direct"}.`;
   const ch = tout.filter((t) => t.piece === "Chambre").length, noms = [...new Set(tout.map((t) => PIECES[t.piece]).filter(Boolean))]; if (ch) noms.push(ch > 1 ? `${["deux", "trois", "quatre", "cinq"][ch - 2]} chambres` : "une chambre");
   return `${quand}, le soleil entre dans ${enumerer(noms)}, jusqu’à ${virgule(Math.max(...tout.map((t) => t.loin)), 1)}${NB}m des fenêtres.`;
 }
@@ -141,7 +141,7 @@ function ouvrir(id) {
   const b = trouver(id), vente = b.mode === "vente", dessins = plans(b, "f"), jours = prochains(8); retour = document.activeElement;
   fiche.innerHTML = `<div class="corps"><button type="button" class="fermer" data-fermer>Fermer</button>
     <div class="dessins"><figure class="facade"><canvas width="1240" height="840" role="img" aria-label="Maquette du bâtiment, façade ${point(b.azimut)}"></canvas></figure>
-      <div class="plans">${dessins.map((p) => `<figure class="plan"><div class="glisse" tabindex="0" role="group" aria-label="Plan, ${p.legende}">${p.svg}</div><figcaption>${p.legende}</figcaption></figure>`).join("")}${dessins.length > 1 ? `<p class="somme">Ensemble des niveaux : <b>${b.m2}${NB}m²</b></p>` : ""}</div></div>
+      <div class="plans">${dessins.map((p) => `<figure class="plan"><div class="glisse" tabindex="0" role="group" aria-label="Plan, ${p.legende}">${p.svg}</div><figcaption>${p.legende}</figcaption></figure>`).join("")}${dessins.length > 1 ? `<p class="somme">Ensemble des niveaux : <b>${b.m2}${NB}m²</b></p>` : ""}</div></div>
     <div class="dires"><div class="faits"><h2 id="fiche-titre">${b.titre}</h2><p class="ou">${b.lieu}, ${b.quartier}</p><p class="prix">${prixDe(b)}</p>${listeFaits(faits(b))}
         <div class="actions"><button type="button" class="bouton" data-visite>Choisir une visite</button><button type="button" class="lien" data-imprimer>Imprimer la fiche</button><button type="button" class="lien" data-lien>Copier le lien</button></div><p class="avis" role="status"></p></div>
       <div class="tenu"><section class="jour" aria-labelledby="jour-titre"><h3 id="jour-titre">Le soleil dans les pièces</h3>
@@ -150,9 +150,9 @@ function ouvrir(id) {
         <p class="entre" id="f-entre" role="status"></p></section>
         <div class="bilan">${tableSoleil(b)}<p class="note">${HORIZON}</p></div></div></div>
     <form class="visite" id="visite"><h3>Visiter ce bien</h3><p><label for="v-jour">Jour</label><select id="v-jour">${jours.map((d, i) => `<option value="${i}">${jourFr(d)}</option>`).join("")}</select></p><p><label for="v-heure">Heure</label><select id="v-heure">${CRENEAUX.map((h) => `<option value="${h}">${heureFr(h)}</option>`).join("")}</select></p><button class="bouton" type="submit">Demander la visite</button>${vente ? '<button class="second" type="button" data-charges>Calculer les charges de cet achat</button>' : ""}
-      <p class="note" id="v-soleil"></p>${vente ? "" : '<p class="note">Dossier à préparer : pièce d’identité ou permis de séjour, trois dernières fiches de salaire, extrait récent du registre des poursuites.</p>'}<output class="recap" tabindex="-1"></output></form></div>`;
-  const c = $("canvas", fiche), h = $("#f-heure", fiche), dire = () => {
-    const s = SAISONS[$("[name=saison]:checked", fiche).value], t = +h.value; $("#f-lue", fiche).textContent = heureFr(t); h.setAttribute("aria-valuetext", heureFr(t)); if (studio) photographier(b, c, t, s); $("#f-entre", fiche).textContent = eclairerPlans(b, dessins, fiche, t, s);
+      <p class="note" id="v-soleil"></p>${vente ? "" : '<p class="note">Dossier à préparer : pièce d’identité ou permis de séjour, trois dernières fiches de salaire, extrait récent du registre des poursuites.</p>'}<output class="recap" tabindex="-1"></output></form></div>`;
+  const c = $("canvas", fiche), h = $("#f-heure", fiche); let image = 0; const dire = () => {
+    const s = SAISONS[$("[name=saison]:checked", fiche).value], t = +h.value; $("#f-lue", fiche).textContent = heureFr(t); h.setAttribute("aria-valuetext", heureFr(t)); cancelAnimationFrame(image); image = requestAnimationFrame(() => fiche.open && photographier(b, c, t, s)); $("#f-entre", fiche).textContent = eclairerPlans(b, dessins, fiche, t, s);
   };
   h.value = studio ? photographier(b, c) : 13; dire();
   h.addEventListener("input", () => dire()); $(".jour .types", fiche).addEventListener("change", () => dire());
@@ -161,7 +161,7 @@ function ouvrir(id) {
   }; vj.addEventListener("change", prevoir); vh.addEventListener("change", prevoir); prevoir();
   $("form", fiche).addEventListener("submit", (e) => {
     e.preventDefault(); const o = $(".recap", fiche), j = jours[vj.value], t = +vh.value;
-    o.innerHTML = `<p>Visite : <b>${b.titre}</b>, ${b.lieu}, ${jourFr(j)} à ${heureFr(t)}, environ 45 minutes.</p><p><b>Démonstration : rien n’est envoyé.</b></p><p><button type="button" class="second" data-agenda>Ajouter à l’agenda</button></p>`; $("[data-agenda]", o).addEventListener("click", () => telecharger(`visite-${b.id}.ics`, agenda(b, j, t))); o.focus();
+    o.innerHTML = `<p>Visite : <b>${b.titre}</b>, ${b.lieu}, ${jourFr(j)} à ${heureFr(t)}, environ 45 minutes.</p><p><b>Démonstration : rien n’est envoyé.</b></p><p><button type="button" class="second" data-agenda>Ajouter à l’agenda</button></p>`; $("[data-agenda]", o).addEventListener("click", () => telecharger(`visite-${b.id}.ics`, agenda(b, j, t))); o.focus();
   });
   $("[data-charges]", fiche)?.addEventListener("click", () => { fiche.close(); reprendre(b); });
   $("[data-visite]", fiche).addEventListener("click", () => { $("#visite", fiche).scrollIntoView({ behavior: calme.matches ? "auto" : "smooth", block: "center" }); vj.focus({ preventScroll: true }); });
@@ -185,7 +185,7 @@ function telecharger(nom, texte) { const a = document.createElement("a"), u = UR
 function agenda(b, jour, h) { // iCalendar : lignes de 75 octets au plus, heure suisse décrite dans le fichier
   const d2 = (n) => String(n).padStart(2, "0"), date = `${jour.getFullYear()}${d2(jour.getMonth() + 1)}${d2(jour.getDate())}`, quand = (t) => `${date}T${d2(Math.floor(t + 1e-6))}${d2(Math.round(t % 1 * 60))}00`, brut = (t) => t.replace(/\u00a0/g, " ").replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
   const plier = (l) => { const o = []; let s = "", n = 0; for (const c of l) { const k = new TextEncoder().encode(c).length; if (n + k > 74) { o.push(s); s = " "; n = 1; } s += c; n += k; } return [...o, s].join("\r\n"); }, zone = (nom, de, a, m, sigle) => [`BEGIN:${nom}`, `TZOFFSETFROM:${de}`, `TZOFFSETTO:${a}`, `TZNAME:${sigle}`, `DTSTART:1970${m === 3 ? "0329T02" : "1025T03"}0000`, `RRULE:FREQ=YEARLY;BYMONTH=${m};BYDAY=-1SU`, `END:${nom}`];
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rive et Associes//Demonstration//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VTIMEZONE", "TZID:Europe/Zurich", ...zone("DAYLIGHT", "+0100", "+0200", 3, "CEST"), ...zone("STANDARD", "+0200", "+0100", 10, "CET"), "END:VTIMEZONE", "BEGIN:VEVENT", `UID:visite-${b.id}-${quand(h)}@rive-associes.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;TZID=Europe/Zurich:${quand(h)}`, `DTEND;TZID=Europe/Zurich:${quand(h + .75)}`, `SUMMARY:${brut(`Visite : ${b.titre}, ${b.lieu}`)}`, `LOCATION:${brut(`${b.lieu}, ${b.quartier}`)}`, `DESCRIPTION:${brut(`${prixDe(b)}, ${virgule(b.pieces)} pièces, ${b.m2} m².\nFiche et plan : ${adresse(`#bien-${b.id}`)}\nRive & Associés, +41 21 000 00 00.\nDémonstration : bien et agence fictifs, aucune visite n’est réservée.`)}`, "STATUS:TENTATIVE", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${brut(`Visite à ${b.lieu} demain`)}`, "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].map(plier).join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rive et Associes//Demonstration//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VTIMEZONE", "TZID:Europe/Zurich", ...zone("DAYLIGHT", "+0100", "+0200", 3, "CEST"), ...zone("STANDARD", "+0200", "+0100", 10, "CET"), "END:VTIMEZONE", "BEGIN:VEVENT", `UID:visite-${b.id}-${quand(h)}@rive-associes.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;TZID=Europe/Zurich:${quand(h)}`, `DTEND;TZID=Europe/Zurich:${quand(h + .75)}`, `SUMMARY:${brut(`Visite : ${b.titre}, ${b.lieu}`)}`, `LOCATION:${brut(`${b.lieu}, ${b.quartier}`)}`, `DESCRIPTION:${brut(`${prixDe(b)}, ${virgule(b.pieces)} pièces, ${b.m2} m².\nFiche et plan : ${adresse(`#bien-${b.id}`)}\nRive & Associés, +41 21 000 00 00.\nDémonstration : bien et agence fictifs, aucune visite n’est réservée.`)}`, "STATUS:TENTATIVE", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${brut(`Visite à ${b.lieu} demain`)}`, "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].map(plier).join("\r\n");
 }
 // Feuille A4 : même contenu que la fiche, plans à une échelle d'architecte. Préparée au moment d'imprimer, vidée ensuite.
 const feuille = $("#feuille"), LARGE = 189, metre = (e) => 1000 / e; // un mètre, en millimètres sur le papier
@@ -195,7 +195,7 @@ function echelle(boites, haut, large = LARGE) { // la plus grande échelle usuel
 const boite = (p) => p.svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
 const surPapier = (p, e) => `<figure class="plan" style="width:${(boite(p)[0] / 40 * metre(e)).toFixed(1)}mm">${p.svg}<figcaption>${p.legende}</figcaption></figure>`;
 const enTete = () => `<header><b>Rive &amp; Associés</b><span>Quai des Esquisses 12, 1006 Lausanne<br>+41 21 000 00 00, contact@rive-associes.example</span></header>`;
-const piedFeuille = (ancre) => `<footer><span>${esc(adresse(ancre).replace("https://", ""))}</span><span>Imprimé le ${jourFr(new Date(), { day: "numeric", month: "long", year: "numeric" })}. Démonstration de Wahl BI Consulting : agence, biens et prix fictifs.</span></footer>`;
+const piedFeuille = (ancre) => `<footer><span>${esc(adresse(ancre).replace("https://", ""))}</span><span>Imprimé le ${jourFr(new Date(), { day: "numeric", month: "long", year: "numeric" })}. Démonstration de Wahl BI Consulting : agence, biens et prix fictifs.</span></footer>`;
 function maquette(b, l, h, heure) { if (!studio) return ""; const c = document.createElement("canvas"); c.width = l; c.height = h; photographier(b, c, heure); return c; }
 function imprimer() {
   if (fiche.open) {
@@ -213,7 +213,7 @@ addEventListener("beforeprint", imprimer); addEventListener("afterprint", () => 
 const duel = $("#duel"), barre = $("#barre"); let paire = [];
 function ecart(a, b) { // ce qui change en passant du premier au second
   const l = [[b.prix - a.prix, (v) => chf(v) + (a.mode === "location" ? " par mois" : "")], [b.m2 - a.m2, (v) => `${v}${NB}m²`], [b.pieces - a.pieces, (v) => `${virgule(v)}${NB}pièce${v < 2 ? "" : "s"}`]].map(([v, f]) => v ? `${f(Math.abs(v))} de ${v < 0 ? "moins" : "plus"}` : "").filter(Boolean);
-  return l.length ? `${b.lieu} plutôt que ${a.lieu} : ${enumerer(l)}.` : `${a.lieu} et ${b.lieu} ont le même prix et la même surface.`;
+  return l.length ? `${b.lieu} plutôt que ${a.lieu} : ${enumerer(l)}.` : `${a.lieu} et ${b.lieu} ont le même prix et la même surface.`;
 }
 function corpsDuel(a, b, ou) {
   const A = faits(a), B = faits(b), P = [plans(a, ou + "a"), plans(b, ou + "b")], sej = (x) => { const p = x.flatMap((q) => q.d.pieces).filter((q) => /^(Séjour|Salon)/.test(q.n))[0]; return `${virgule(p.w * p.h, 1)}${NB}m²`; }, ligne = (t, x, y) => `<tr><th scope="row">${t}</th><td>${x}</td><td>${y}</td></tr>`;
@@ -221,7 +221,7 @@ function corpsDuel(a, b, ou) {
   return `<h2 id="duel-titre">${a.lieu} et ${b.lieu}, côte à côte</h2><p class="ecart">${ecart(a, b)}</p>
     <table class="face"><thead><tr><td></td>${[a, b].map((x) => `<th scope="col"><canvas width="760" height="${ou === "p" ? 330 : 500}" aria-hidden="true"></canvas><b>${x.lieu}</b><span>${x.titre}</span></th>`).join("")}</tr></thead>
     <tbody>${ligne("Prix", prixDe(a), prixDe(b))}${A.map(([t, d], i) => ligne(t, d, B[i][1])).join("")}${ligne("Séjour", sej(P[0]), sej(P[1]))}${Object.values(SAISONS).map((s) => ligne(`Soleil, ${s.nom}`, heures(a.azimut, s), heures(b.azimut, s))).join("")}</tbody></table>
-    <h3>Les plans, à la même échelle</h3><div class="face-plans">${P.map((q, i) => `<div>${q.map((p) => ou === "p" ? surPapier(p, e) : `<figure class="plan" style="width:${(boite(p)[0] / max * 100).toFixed(2)}%">${p.svg}<figcaption>${[a, b][i].lieu}, ${p.legende}</figcaption></figure>`).join("")}</div>`).join("")}</div><p class="note">${HORIZON}</p>`;
+    <h3>Les plans, à la même échelle</h3><div class="face-plans">${P.map((q, i) => `<div${ou === "p" ? "" : ` tabindex="0" role="group" aria-label="Plans, ${[a, b][i].lieu}"`}>${q.map((p) => ou === "p" ? surPapier(p, e) : `<figure class="plan" style="--p:${(boite(p)[0] / max * 100).toFixed(2)}">${p.svg}<figcaption>${[a, b][i].lieu}, ${p.legende}</figcaption></figure>`).join("")}</div>`).join("")}</div><p class="note">${HORIZON}</p>`;
 }
 const peindreDuel = (a, b, ou) => { const c = $$(".face canvas", ou); if (!studio) return c.forEach((x) => x.remove()); photographier(a, c[0]); photographier(b, c[1]); };
 function comparer(a, b) {
@@ -233,7 +233,7 @@ duel.addEventListener("click", (e) => { if (e.target === duel || e.target.closes
 duel.addEventListener("close", () => { ancrer(""); if (retour?.isConnected && document.activeElement === document.body) retour.focus({ preventScroll: true }); });
 function majPaire() {
   $$("[data-paire]", liste).forEach((c) => { c.checked = paire.includes(c.value); c.disabled = paire.length > 1 && !c.checked; }); barre.hidden = !paire.length;
-  $("p", barre).textContent = paire.length > 1 ? `${trouver(paire[0]).lieu} et ${trouver(paire[1]).lieu}` : paire.length ? `${trouver(paire[0]).lieu} : cochez un second bien` : ""; $(".bouton", barre).disabled = paire.length < 2;
+  $("p", barre).textContent = paire.length > 1 ? `${trouver(paire[0]).lieu} et ${trouver(paire[1]).lieu}` : paire.length ? `${trouver(paire[0]).lieu} : cochez un second bien` : ""; $(".bouton", barre).disabled = paire.length < 2;
 }
 liste.addEventListener("change", (e) => { if (!e.target.matches("[data-paire]")) return; paire = e.target.checked ? [...paire, e.target.value] : paire.filter((i) => i !== e.target.value); majPaire(); });
 $(".bouton", barre).addEventListener("click", () => comparer(...paire.map(trouver))); $(".lien", barre).addEventListener("click", () => { paire = []; majPaire(); $(".rang", liste)?.focus({ preventScroll: true }); });
@@ -263,7 +263,7 @@ function calculer() {
   const phrase = a && b && d ? "Le financement passe les trois contrôles d’usage." : [!a && `Il manque ${chf(Math.ceil(manque))} de fonds propres.`, a && !b && `Il manque ${chf(Math.ceil(dur))} hors 2e pilier.`, !d && `Il faudrait un revenu de ${chf(Math.ceil(c.revenuMin))} par an, ou davantage de fonds propres.`].filter(Boolean).join(" ");
   $("#verdict").innerHTML = `<p class="part ${d ? "" : "trop"}"><b>${taux(c.part)}</b> du revenu</p><div class="jauge" aria-hidden="true"><i style="width:${Math.min(100, c.part * 150)}%"></i><span>un tiers</span></div><p class="phrase">${phrase}</p>
     <table><tbody><tr><th scope="row">Hypothèque</th><td>${chf(c.dette)}</td></tr><tr><th scope="row">Intérêt théorique, 5${NB}%</th><td>${chf(c.interets)}</td></tr><tr><th scope="row">Entretien, 1${NB}% du prix</th><td>${chf(c.entretien)}</td></tr><tr><th scope="row">Amortissement du 2e rang en 15 ans</th><td>${chf(c.amort)}</td></tr><tr class="total"><th scope="row">Charge théorique par an</th><td>${chf(Math.round(c.interets) + Math.round(c.entretien) + Math.round(c.amort))}</td></tr></tbody></table>
-    <ul><li class="${a ? "oui" : "non"}">Fonds propres : ${pc(f / p, a)} du prix, minimum 20${NB}%</li><li class="${b ? "oui" : "non"}">Hors 2e pilier : ${pc(c.durs / p, b)}, minimum 10${NB}%</li><li class="${d ? "oui" : "non"}">Charge : ${taux(c.part)} du revenu, maximum un tiers</li></ul>`;
+    <ul><li class="${a ? "oui" : "non"}">Fonds propres : ${pc(f / p, a)} du prix, minimum 20${NB}%</li><li class="${b ? "oui" : "non"}">Hors 2e pilier : ${pc(c.durs / p, b)}, minimum 10${NB}%</li><li class="${d ? "oui" : "non"}">Charge : ${taux(c.part)} du revenu, maximum un tiers</li></ul>`;
   coupe(f / p, Math.min(1 - f / p, c.second / p)); calcul = { bien: reprise, fonds: f, revenu: r, total: Math.round(c.interets) + Math.round(c.entretien) + Math.round(c.amort), taux: taux(c.part) };
 }
 // Une façade de vingt fenêtres : chacune vaut 5 % du prix, allumée quand elle est payée par l'acheteur
@@ -275,7 +275,7 @@ function coupe(fonds, second) {
 }
 champs.forEach((c) => { c.addEventListener("input", () => { if (c.id === "prix") { $("#origine").textContent = ""; reprise = ""; } calculer(); }); c.addEventListener("blur", () => { const v = lire(c.value); if (v >= 0) c.value = milliers(v); }); });
 $("#form-charges").addEventListener("submit", (e) => e.preventDefault());
-function reprendre(b) { reprise = b.id; champs[0].value = milliers(b.prix); champs[1].value = milliers(b.prix * .25); champs[2].value = "0"; calculer(); $("#origine").textContent = `Prix repris de la fiche : ${b.titre}, ${b.lieu}. Fonds propres proposés à 25${NB}%.`; $("#financer").scrollIntoView({ behavior: calme.matches ? "auto" : "smooth" }); champs[1].focus({ preventScroll: true }); }
+function reprendre(b) { reprise = b.id; champs[0].value = milliers(b.prix); champs[1].value = milliers(b.prix * .25); champs[2].value = "0"; calculer(); $("#origine").textContent = `Prix repris de la fiche : ${b.titre}, ${b.lieu}. Fonds propres proposés à 25${NB}%.`; $("#financer").scrollIntoView({ behavior: calme.matches ? "auto" : "smooth" }); champs[1].focus({ preventScroll: true }); }
 
 /* ---------- Jours ouvrables (jours fériés vaudois exclus) et estimation ---------- */
 function ferme(d) {
@@ -289,7 +289,7 @@ $("#form-estimation").addEventListener("submit", (e) => {
   e.preventDefault(); const c = $("#e-commune"), s = $("#e-surface"), m = $("#e-courriel"), v = lire(s.value);
   const faux = [[c, c.value.trim().length > 1 ? "" : "Indiquez la commune du bien."], [s, v >= 10 && v <= 100000 ? "" : "Indiquez une surface en m², par exemple 110."], [m, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()) ? "" : "Indiquez une adresse complète, par exemple nom@domaine.ch."]].filter(([x, t]) => !erreur(x, t));
   const o = $("#e-recap"); if (faux.length) { o.textContent = ""; faux[0][0].focus(); return; }
-  o.innerHTML = `<p><b>${$("[name=type]:checked").value}, ${esc(c.value.trim())}</b>, ${milliers(v)}${NB}m²</p><p>Visite souhaitée ${$("#e-jour").value}, ${$("#e-moment").value}. Réponse à ${esc(m.value.trim())}.</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; o.focus();
+  o.innerHTML = `<p><b>${$("[name=type]:checked").value}, ${esc(c.value.trim())}</b>, ${milliers(v)}${NB}m²</p><p>Visite souhaitée ${$("#e-jour").value}, ${$("#e-moment").value}. Réponse à ${esc(m.value.trim())}.</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; o.focus();
 });
 $$("#e-commune,#e-surface,#e-courriel").forEach((c) => c.addEventListener("input", () => c.hasAttribute("aria-invalid") && erreur(c, "")));
 
