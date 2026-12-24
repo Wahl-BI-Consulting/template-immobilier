@@ -36,6 +36,8 @@ function panorama() {
   let d = ""; for (let h = 8; h <= 20; h += .25) d += `${d ? "L" : "M"}${((h - 8) / 12 * 320).toFixed(1)} ${(70 - soleil(h).hauteur * 1.35).toFixed(1)}`;
   $("#lumiere").insertAdjacentHTML("afterbegin", `<svg viewBox="-12 -2 344 86" aria-hidden="true"><path d="${d}" class="course"/><path d="M-12 70H332" class="sol"/><g id="astre"><circle r="11"/></g></svg>`); $("#lumiere").hidden = false;
   eclairer(); toile.classList.add("pret");
+  // Rendu perdu en cours de visite : l'image fixe, toujours dessous, reprend sa place
+  toile.addEventListener("webglcontextlost", () => { anime = false; toile.classList.remove("pret"); racine.classList.add("sans-volume"); $("#lumiere").hidden = true; });
   let prevu = 0; const plusTard = (f) => { cancelAnimationFrame(prevu); prevu = requestAnimationFrame(f); };
   curseur.addEventListener("input", () => plusTard(eclairer));
   new ResizeObserver(() => plusTard(() => { cadrerPanorama(); eclairer(); })).observe(toile);
@@ -53,7 +55,7 @@ function photographier(bien, cible, heure) {
   cible.getContext("2d").drawImage(c, 0, 0); return k.heure;
 }
 try { panorama(); } catch (e) { racine.classList.add("sans-volume"); vue = null; }
-if (vue) try { studio = new Rendu(document.createElement("canvas")); } catch (e) { studio = null; }
+if (vue) try { studio = new Rendu(document.createElement("canvas")); studio.canvas.addEventListener("webglcontextlost", () => { studio = null; }); } catch (e) { studio = null; }
 
 /* ---------- Carte du Léman : contour relevé sur la forme réelle, longitude et latitude ---------- */
 const RIVE = [[6.150, 46.205], [6.152, 46.219], [6.155, 46.257], [6.168, 46.283], [6.192, 46.315], [6.207, 46.347], [6.240, 46.382], [6.257, 46.396], [6.277, 46.404], [6.300, 46.428], [6.337, 46.457], [6.372, 46.464], [6.408, 46.461], [6.460, 46.479], [6.478, 46.496], [6.498, 46.508], [6.530, 46.512], [6.560, 46.510], [6.600, 46.515], [6.627, 46.505], [6.662, 46.505], [6.690, 46.501], [6.730, 46.486], [6.777, 46.475], [6.812, 46.469], [6.843, 46.459], [6.862, 46.448], [6.893, 46.439], [6.912, 46.429], [6.927, 46.413], [6.925, 46.399], [6.905, 46.394], [6.860, 46.397], [6.852, 46.387], [6.806, 46.394], [6.722, 46.407], [6.665, 46.406], [6.589, 46.402], [6.540, 46.398], [6.510, 46.405], [6.473, 46.394], [6.480, 46.376], [6.425, 46.362], [6.387, 46.345], [6.352, 46.352], [6.326, 46.371], [6.302, 46.366], [6.285, 46.348], [6.262, 46.325], [6.243, 46.303], [6.224, 46.278], [6.205, 46.253], [6.183, 46.224], [6.160, 46.205]];

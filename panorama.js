@@ -244,7 +244,7 @@ c=encode(c);F=vec4(c*(1.-s.a)+s.rgb,1.);}`;
 
 export class Rendu {
   constructor(canvas) {
-    const gl = this.gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" }); if (!gl) throw new Error("WebGL 2 indisponible");
+    const gl = this.gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }); if (!gl) throw new Error("WebGL 2 indisponible");
     this.canvas = canvas; this.scene = this.programme(VS, FS); this.fond = this.programme(VQ, FQ); this.nu = this.programme(VS, "#version 300 es\nprecision mediump float;in vec3 P,N;in vec4 K,O;void main(){}");
     this.vide = gl.createVertexArray(); const max = gl.getParameter(gl.MAX_TEXTURE_SIZE); this.tailleOmbre = Math.min(max, innerWidth > 900 ? 4096 : 2048);
     this.ombre = this.carte(this.tailleOmbre, true); this.haut = this.carte(1024, false); gl.enable(gl.DEPTH_TEST);
