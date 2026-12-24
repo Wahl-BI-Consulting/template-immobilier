@@ -15,6 +15,6 @@ Site de démonstration : Rive & Associés, agence immobilière fictive de Lausan
 
 ## Règle de calcul des charges
 
-Intérêt théorique 5 % de l'hypothèque, entretien 1 % du prix, amortissement du 2e rang jusqu'à 65 % du prix en 15 ans, limite d'un tiers du revenu brut, 20 % de fonds propres dont la moitié hors 2e pilier.
+Intérêt théorique 5 % de l'hypothèque, entretien 1 % du prix, dette ramenée aux deux tiers du prix en 15 ans, limite d'un tiers du revenu brut, 20 % de fonds propres dont la moitié hors 2e pilier.
 
 Essai local : servir le dossier avec n'importe quel serveur statique (`npx serve .`).
