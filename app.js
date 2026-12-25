@@ -136,7 +136,9 @@ function eclairerPlans(b, dessins, racine, heure, saison) { // pose les taches d
 
 /* ---------- Fiche d'un bien ---------- */
 const fiche = $("#fiche"), CRENEAUX = [9, 10.5, 14, 15.5, 17]; let retour = null;
-const adresse = (ancre) => $("link[rel=canonical]").href + ancre, ancrer = (a) => history.replaceState(null, "", a || location.pathname + location.search);
+const adresse = (ancre) => $("link[rel=canonical]").href + ancre, ancrer = (a) => location.hash !== a && history.pushState({ fiche: true }, "", a);
+// Fenêtre refermée : l'adresse redevient celle de la page ; « Précédent » referme la fenêtre au lieu de quitter le site
+function desancrer(sur) { if (fiche.open || duel.open || !/^#(bien|comparer)-/.test(location.hash)) return; history.state?.fiche && !sur ? history.back() : history.replaceState(null, "", location.pathname + location.search); }
 function ouvrir(id) {
   const b = trouver(id), vente = b.mode === "vente", dessins = plans(b, "f"), jours = prochains(8); retour = document.activeElement;
   fiche.innerHTML = `<div class="corps"><button type="button" class="fermer" data-fermer>Fermer</button>
@@ -163,13 +165,13 @@ function ouvrir(id) {
     e.preventDefault(); const o = $(".recap", fiche), j = jours[vj.value], t = +vh.value;
     o.innerHTML = `<p>Visite : <b>${b.titre}</b>, ${b.lieu}, ${jourFr(j)} à ${heureFr(t)}, environ 45 minutes.</p><p><b>Démonstration : rien n’est envoyé.</b></p><p><button type="button" class="second" data-agenda>Ajouter à l’agenda</button></p>`; $("[data-agenda]", o).addEventListener("click", () => telecharger(`visite-${b.id}.ics`, agenda(b, j, t))); o.focus();
   });
-  $("[data-charges]", fiche)?.addEventListener("click", () => { fiche.close(); reprendre(b); });
+  $("[data-charges]", fiche)?.addEventListener("click", () => { fiche.close(); desancrer(true); reprendre(b); });
   $("[data-visite]", fiche).addEventListener("click", () => { $("#visite", fiche).scrollIntoView({ behavior: calme.matches ? "auto" : "smooth", block: "center" }); vj.focus({ preventScroll: true }); });
   $("[data-imprimer]", fiche).addEventListener("click", () => print()); $("[data-lien]", fiche).addEventListener("click", () => copier(adresse(`#bien-${b.id}`), $(".avis", fiche)));
   fiche.dataset.id = id; ancrer(`#bien-${id}`); fiche.showModal(); fiche.scrollTop = 0;
 }
 fiche.addEventListener("click", (e) => { if (e.target === fiche || e.target.closest("[data-fermer]")) fiche.close(); });
-fiche.addEventListener("close", () => { ancrer(""); if (choisi) { const g = $("#grand"), b = trouver(choisi); if (g.offsetParent) photographier(b, g); } if (retour?.isConnected && document.activeElement === document.body) retour.focus({ preventScroll: true }); });
+fiche.addEventListener("close", () => { desancrer(); if (choisi) { const g = $("#grand"), b = trouver(choisi); if (g.offsetParent) photographier(b, g); } if (retour?.isConnected && document.activeElement === document.body) retour.focus({ preventScroll: true }); });
 // Déclinaison et midi solaire d'un jour quelconque : équation du temps à une minute près, heure d'été suisse comprise
 function celeste(d) {
   const n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), B = 2 * Math.PI * (n - 81) / 364, dimanche = (m) => 31 - new Date(d.getFullYear(), m, 31).getDay(), ete = d >= new Date(d.getFullYear(), 2, dimanche(2)) && d < new Date(d.getFullYear(), 9, dimanche(9));
@@ -230,7 +232,7 @@ function comparer(a, b) {
   duel.dataset.ids = `${a.id} ${b.id}`; ancrer(`#comparer-${a.id}-et-${b.id}`); duel.showModal(); duel.scrollTop = 0; peindreDuel(a, b, duel);
 }
 duel.addEventListener("click", (e) => { if (e.target === duel || e.target.closest("[data-fermer]")) duel.close(); });
-duel.addEventListener("close", () => { ancrer(""); if (retour?.isConnected && document.activeElement === document.body) retour.focus({ preventScroll: true }); });
+duel.addEventListener("close", () => { desancrer(); if (retour?.isConnected && document.activeElement === document.body) retour.focus({ preventScroll: true }); });
 function majPaire() {
   $$("[data-paire]", liste).forEach((c) => { c.checked = paire.includes(c.value); c.disabled = paire.length > 1 && !c.checked; }); barre.hidden = !paire.length;
   $("p", barre).textContent = paire.length > 1 ? `${trouver(paire[0]).lieu} et ${trouver(paire[1]).lieu}` : paire.length ? `${trouver(paire[0]).lieu} : cochez un second bien` : ""; $(".bouton", barre).disabled = paire.length < 2;
@@ -240,7 +242,8 @@ $(".bouton", barre).addEventListener("click", () => comparer(...paire.map(trouve
 
 // Lien direct : seuls les noms connus de biens.js sont acceptés, le reste est ignoré
 function suivreLien() {
-  const [, un, deux] = location.hash.match(/^#(?:bien|comparer)-([a-z-]+?)(?:-et-([a-z-]+))?$/) || [], a = trouver(un), b = trouver(deux); if (!a || (deux && (!b || b === a || b.mode !== a.mode))) return;
+  const [, un, deux] = location.hash.match(/^#(?:bien|comparer)-([a-z-]+?)(?:-et-([a-z-]+))?$/) || [], a = trouver(un), b = trouver(deux); if (!/^#(bien|comparer)-/.test(location.hash)) { fiche.open && fiche.close(); duel.open && duel.close(); return; }
+  if (!a || (deux && (!b || b === a || b.mode !== a.mode))) return;
   if (form.elements.mode.value !== a.mode) { form.elements.mode.value = a.mode; budgets(); paire = []; } chercher(); choisir(a.id); fiche.open && fiche.close(); duel.open && duel.close();
   if (b) { paire = [a.id, b.id]; majPaire(); comparer(a, b); } else ouvrir(a.id);
 }
