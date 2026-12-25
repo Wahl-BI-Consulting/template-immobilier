@@ -140,7 +140,7 @@ const adresse = (ancre) => $("link[rel=canonical]").href + ancre, ancrer = (a) =
 // Fenêtre refermée : l'adresse redevient celle de la page ; « Précédent » referme la fenêtre au lieu de quitter le site
 function desancrer(sur) { if (fiche.open || duel.open || !/^#(bien|comparer)-/.test(location.hash)) return; history.state?.fiche && !sur ? history.back() : history.replaceState(null, "", location.pathname + location.search); }
 function ouvrir(id) {
-  const b = trouver(id), vente = b.mode === "vente", dessins = plans(b, "f"), jours = prochains(8); retour = document.activeElement;
+  const b = trouver(id), vente = b.mode === "vente", dessins = plans(b, "f"); let jours = prochains(8); retour = document.activeElement;
   fiche.innerHTML = `<div class="corps"><button type="button" class="fermer" data-fermer>Fermer</button>
     <div class="dessins"><figure class="facade"><canvas width="1240" height="840" role="img" aria-label="Maquette du bâtiment, façade ${point(b.azimut)}"></canvas></figure>
       <div class="plans">${dessins.map((p) => `<figure class="plan"><div class="glisse" tabindex="0" role="group" aria-label="Plan, ${p.legende}">${p.svg}</div><figcaption>${p.legende}</figcaption></figure>`).join("")}${dessins.length > 1 ? `<p class="somme">Ensemble des niveaux : <b>${b.m2}${NB}m²</b></p>` : ""}</div></div>
@@ -151,7 +151,7 @@ function ouvrir(id) {
         <div class="heure"><label for="f-heure">Heure</label><output id="f-lue" for="f-heure"></output><input id="f-heure" type="range" min="6" max="21.5" step="0.25"></div>
         <p class="entre" id="f-entre" role="status"></p></section>
         <div class="bilan">${tableSoleil(b)}<p class="note">${HORIZON}</p></div></div></div>
-    <form class="visite" id="visite"><h3>Visiter ce bien</h3><p><label for="v-jour">Jour</label><select id="v-jour">${jours.map((d, i) => `<option value="${i}">${jourFr(d)}</option>`).join("")}</select></p><p><label for="v-heure">Heure</label><select id="v-heure">${CRENEAUX.map((h) => `<option value="${h}">${heureFr(h)}</option>`).join("")}</select></p><button class="bouton" type="submit">Demander la visite</button>${vente ? '<button class="second" type="button" data-charges>Calculer les charges de cet achat</button>' : ""}
+    <form class="visite" id="visite"><h3>Visiter ce bien</h3><p><label for="v-jour">Jour</label><select id="v-jour">${choixJours(jours)}</select></p><p><label for="v-heure">Heure</label><select id="v-heure">${CRENEAUX.map((h) => `<option value="${h}">${heureFr(h)}</option>`).join("")}</select></p><button class="bouton" type="submit">Demander la visite</button>${vente ? '<button class="second" type="button" data-charges>Calculer les charges de cet achat</button>' : ""}
       <p class="note" id="v-soleil"></p>${vente ? "" : '<p class="note">Dossier à préparer : pièce d’identité ou permis de séjour, trois dernières fiches de salaire, extrait récent du registre des poursuites.</p>'}<output class="recap" tabindex="-1"></output></form></div>`;
   const c = $("canvas", fiche), h = $("#f-heure", fiche); let image = 0; const dire = () => {
     const s = SAISONS[$("[name=saison]:checked", fiche).value], t = +h.value; $("#f-lue", fiche).textContent = heureFr(t); h.setAttribute("aria-valuetext", heureFr(t)); cancelAnimationFrame(image); image = requestAnimationFrame(() => fiche.open && photographier(b, c, t, s)); $("#f-entre", fiche).textContent = eclairerPlans(b, dessins, fiche, t, s);
@@ -160,7 +160,7 @@ function ouvrir(id) {
   h.addEventListener("input", () => dire()); $(".jour .types", fiche).addEventListener("change", () => dire());
   const vj = $("#v-jour", fiche), vh = $("#v-heure", fiche), prevoir = () => {
     const j = jours[vj.value], t = +vh.value, s = soleil(t, b.azimut, celeste(j)); $("#v-soleil", fiche).textContent = `Ce jour-là à ${heureFr(t)}, par temps clair, la façade ${point(b.azimut)} est ${s.hauteur > 0 && s.dir[2] > .02 ? "au soleil" : "à l’ombre"}.`; $(".recap", fiche).textContent = "";
-  }; vj.addEventListener("change", prevoir); vh.addEventListener("change", prevoir); prevoir();
+  }; vj.addEventListener("change", prevoir); vh.addEventListener("change", prevoir); prevoir(); nouveauJour = () => { jours = prochains(8); garder(vj, choixJours(jours)); prevoir(); };
   $("form", fiche).addEventListener("submit", (e) => {
     e.preventDefault(); const o = $(".recap", fiche), j = jours[vj.value], t = +vh.value;
     o.innerHTML = `<p>Visite : <b>${b.titre}</b>, ${b.lieu}, ${jourFr(j)} à ${heureFr(t)}, environ 45 minutes.</p><p><b>Démonstration : rien n’est envoyé.</b></p><p><button type="button" class="second" data-agenda>Ajouter à l’agenda</button></p>`; $("[data-agenda]", o).addEventListener("click", () => telecharger(`visite-${b.id}.ics`, agenda(b, j, t))); o.focus();
@@ -287,12 +287,17 @@ function ferme(d) {
   return s === 0 || s === 6 || [-2, 1, 39, 50].includes(j) || (M === 0 && D < 3) || (M === 7 && D === 1) || (M === 11 && D === 25) || (M === 8 && s === 1 && D >= 16 && D <= 22);
 }
 function prochains(n) { const o = [], d = new Date(); d.setHours(12, 0, 0, 0); while (o.length < n) { d.setDate(d.getDate() + 1); if (!ferme(d)) o.push(new Date(d)); } return o; }
-$("#e-jour").innerHTML = prochains(10).map((d) => `<option>${jourFr(d)}</option>`).join("");
+const choixJours = (l) => l.map((d, i) => `<option value="${i}">${jourFr(d)}</option>`).join(""), garder = (s, l) => { const t = s.selectedOptions[0]?.text; s.innerHTML = l; const o = [...s.options].find((x) => x.text === t); if (o) o.selected = true; };
+$("#e-jour").innerHTML = choixJours(prochains(10));
+// Page laissée ouverte : les jours proposés avancent avec le calendrier
+let jourVu = new Date().toDateString(), nouveauJour = null;
+function veiller() { const j = new Date().toDateString(); if (j === jourVu) return; jourVu = j; garder($("#e-jour"), choixJours(prochains(10))); $("#e-recap").textContent = ""; if (fiche.open) nouveauJour(); }
+setInterval(veiller, 60000); document.addEventListener("visibilitychange", veiller);
 $("#form-estimation").addEventListener("submit", (e) => {
   e.preventDefault(); const c = $("#e-commune"), s = $("#e-surface"), m = $("#e-courriel"), v = lire(s.value);
   const faux = [[c, c.value.trim().length > 1 ? "" : "Indiquez la commune du bien."], [s, v >= 10 && v <= 100000 ? "" : "Indiquez une surface en m², par exemple 110."], [m, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()) ? "" : "Indiquez une adresse complète, par exemple nom@domaine.ch."]].filter(([x, t]) => !erreur(x, t));
   const o = $("#e-recap"); if (faux.length) { o.textContent = ""; faux[0][0].focus(); return; }
-  o.innerHTML = `<p><b>${$("[name=type]:checked").value}, ${esc(c.value.trim())}</b>, ${milliers(v)}${NB}m²</p><p>Visite souhaitée ${$("#e-jour").value}, ${$("#e-moment").value}. Réponse à ${esc(m.value.trim())}.</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; o.focus();
+  o.innerHTML = `<p><b>${$("[name=type]:checked").value}, ${esc(c.value.trim())}</b>, ${milliers(v)}${NB}m²</p><p>Visite souhaitée ${$("#e-jour").selectedOptions[0].text}, ${$("#e-moment").value}. Réponse à ${esc(m.value.trim())}.</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; o.focus();
 });
 $$("#e-commune,#e-surface,#e-courriel").forEach((c) => c.addEventListener("input", () => c.hasAttribute("aria-invalid") && erreur(c, "")));
 
