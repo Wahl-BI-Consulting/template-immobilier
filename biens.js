@@ -1,7 +1,7 @@
 // Les neuf biens de démonstration, entièrement inventés. Plans : un étage = des rangées [profondeur, pièce, largeur, pièce, largeur…]
 // en mètres, de l'arrière vers la façade ; la somme des pièces donne exactement la surface annoncée.
 // `avance` : profondeur de ce qui abrite la façade (balcon du dessus, avant-toit). `escalier` : longueur de la cage, à gauche du passage.
-// `charges` : par mois, copropriété pour une vente, acompte pour une location. `libre` : premier du mois, dans n mois. `cecb` : enveloppe, puis bilan global.
+// `charges` : par mois, copropriété pour une vente, acompte pour une location. `libre` : premier du mois, dans n mois. `cecb` : enveloppe, puis efficacité globale.
 export const BIENS = [
   { id: "ouchy", lieu: "Lausanne", quartier: "Ouchy", pos: [6.627, 46.507], mode: "vente", type: "Appartement", titre: "Appartement au 4e étage, face au lac", prix: 1290000, pieces: 3.5, m2: 118, azimut: 180, plus: "Balcon filant de 14 m², cave, une place au parking souterrain", dehors: { nom: "Balcon 14 m²", p: 1.19 }, avance: 1.2, annee: "2009", chauffage: "à distance", cecb: "CB", charges: 590, libre: 4,
     niveaux: [["4e étage", [4, "Chambre", 4.3, "Bains", 2.4, "Chambre", 3.4, "Entrée", 1.7], [1, "Dégagement", 11.8], [5, "Séjour", 7.2, "Cuisine", 4.6]]],

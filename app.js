@@ -115,8 +115,8 @@ liste.addEventListener("click", (e) => { const r = e.target.closest(".rang"); if
 const jourFr = (d, o = { weekday: "long", day: "numeric", month: "long" }) => d.toLocaleDateString("fr-CH", o).replace(/(^| )1 /, "$11er "), trouver = (id) => BIENS.find((b) => b.id === id);
 const libre = (b) => { const d = new Date(); return jourFr(new Date(d.getFullYear(), d.getMonth() + b.libre, 1, 12), { day: "numeric", month: "long", year: "numeric" }); };
 const faits = (b) => [["Type", b.type], ["Pièces", virgule(b.pieces)], ["Surface", `${b.m2}${NB}m²${b.mode === "vente" ? `, soit ${chf(b.prix / b.m2)} par m²` : ""}`],
-  ["Charges", b.mode === "location" ? `Acompte de ${chf(b.charges)}, soit ${chf(b.prix + b.charges)} par mois en tout` : b.charges ? `Copropriété : ${chf(b.charges)} par mois` : "Pas de copropriété"],
-  ["Libre", `Dès le ${libre(b)}`], ["Bâtiment", `${b.annee}${NB}; chauffage ${b.chauffage.replace(/^(sondes|pompe)/, "par $1")}`], ["Énergie", `CECB : enveloppe ${b.cecb[0]}, bilan global ${b.cecb[1]}`], ["Avec", b.plus]];
+  ["Charges", b.mode === "location" ? `Acompte de ${chf(b.charges)}, soit ${chf(b.prix + b.charges)} par mois avec le loyer` : b.charges ? `Copropriété : ${chf(b.charges)} par mois` : "Pas de copropriété"],
+  ["Libre", `Dès le ${libre(b)}`], ["Bâtiment", `${b.annee}${NB}; chauffage ${b.chauffage.replace(/^(sondes|pompe)/, "par $1")}`], ["Énergie", `CECB : enveloppe ${b.cecb[0]}, efficacité globale ${b.cecb[1]}`], ["Avec", b.plus]];
 const listeFaits = (l) => `<dl>${l.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`;
 const heures = (az, s) => ensoleillement(az, s).map(([a, z]) => `${heureFr(a, 5)} à ${heureFr(z, 5)}`).join(", puis ") || "aucun";
 const tableSoleil = (b) => `<table class="heures"><thead><tr><th scope="col">Soleil direct</th><th scope="col">Façade ${point(b.azimut)}</th><th scope="col">Arrière, ${point(b.azimut + 180)}</th></tr></thead><tbody>${Object.values(SAISONS).map((s) => `<tr><th scope="row">${s.nom}</th><td>${heures(b.azimut, s)}</td><td>${heures(b.azimut + 180, s)}</td></tr>`).join("")}</tbody></table>`;
@@ -129,7 +129,7 @@ const enumerer = (l) => l.length > 1 ? `${l.slice(0, -1).join(", ")} et ${l[l.le
 function eclairerPlans(b, dessins, racine, heure, saison) { // pose les taches de lumière sur les plans et les raconte
   const tout = dessins.flatMap(({ d, no }) => { const l = taches(d, b, heure, saison); $(`.taches[data-no="${no}"]`, racine).innerHTML = dessinTaches(l); return l; });
   const quand = `Le ${saison.nom} à ${heureFr(heure)}`, s = soleil(heure, b.azimut, saison); if (s.hauteur <= 0) return `${quand}, le soleil ${heure < 12 ? "n’est pas encore levé" : "est couché"}.`;
-  if (!tout.length) return `${quand}, ${s.dir[2] > .1 ? "le soleil est trop haut ou trop rasant pour entrer : la façade reste protégée" : "aucune fenêtre ne reçoit de soleil direct"}.`;
+  if (!tout.length) return `${quand}, ${s.dir[2] > .1 ? "le soleil est trop haut ou trop de côté pour entrer par les fenêtres" : "aucune fenêtre ne reçoit de soleil direct"}.`;
   const ch = tout.filter((t) => t.piece === "Chambre").length, noms = [...new Set(tout.map((t) => PIECES[t.piece]).filter(Boolean))]; if (ch) noms.push(ch > 1 ? `${["deux", "trois", "quatre", "cinq"][ch - 2]} chambres` : "une chambre");
   return `${quand}, le soleil entre dans ${enumerer(noms)}, jusqu’à ${virgule(Math.max(...tout.map((t) => t.loin)), 1)}${NB}m des fenêtres.`;
 }
