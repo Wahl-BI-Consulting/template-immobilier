@@ -243,7 +243,7 @@ $(".bouton", barre).addEventListener("click", () => comparer(...paire.map(trouve
 // Lien direct : seuls les noms connus de biens.js sont acceptés, le reste est ignoré
 function suivreLien() {
   const [, un, deux] = location.hash.match(/^#(?:bien|comparer)-([a-z-]+?)(?:-et-([a-z-]+))?$/) || [], a = trouver(un), b = trouver(deux); if (!/^#(bien|comparer)-/.test(location.hash)) { fiche.open && fiche.close(); duel.open && duel.close(); return; }
-  if (!a || (deux && (!b || b === a || b.mode !== a.mode))) return;
+  if (!a || (deux && (!b || b === a || b.mode !== a.mode))) { fiche.open && fiche.close(); duel.open && duel.close(); history.replaceState(null, "", location.pathname + location.search); chercher(); $("#compte").prepend("Ce lien ne mène à aucune fiche. "); return $("#biens").scrollIntoView({ behavior: "instant" }); }
   if (form.elements.mode.value !== a.mode) { form.elements.mode.value = a.mode; budgets(); paire = []; } chercher(); choisir(a.id); fiche.open && fiche.close(); duel.open && duel.close();
   if (b) { paire = [a.id, b.id]; majPaire(); comparer(a, b); } else ouvrir(a.id);
 }
