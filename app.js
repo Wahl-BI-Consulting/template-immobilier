@@ -129,7 +129,7 @@ const enumerer = (l) => l.length > 1 ? `${l.slice(0, -1).join(", ")} et ${l[l.le
 function eclairerPlans(b, dessins, racine, heure, saison) { // pose les taches de lumière sur les plans et les raconte
   const tout = dessins.flatMap(({ d, no }) => { const l = taches(d, b, heure, saison); $(`.taches[data-no="${no}"]`, racine).innerHTML = dessinTaches(l); return l; });
   const quand = `Le ${saison.nom} à ${heureFr(heure)}`, s = soleil(heure, b.azimut, saison); if (s.hauteur <= 0) return `${quand}, le soleil ${heure < 12 ? "n’est pas encore levé" : "est couché"}.`;
-  if (!tout.length) return `${quand}, ${s.dir[2] > .1 ? "le soleil est trop haut ou trop de côté pour entrer par les fenêtres" : "aucune fenêtre ne reçoit de soleil direct"}.`;
+  if (!tout.length) return `${quand}, ${s.dir[2] > .02 ? "le soleil est trop haut ou trop de côté pour entrer par les fenêtres" : s.dir[2] < -.02 ? `le soleil éclaire l’arrière, côté ${point(b.azimut + 180)}, sans atteindre le sol des pièces` : "aucune fenêtre ne reçoit de soleil direct"}.`;
   const ch = tout.filter((t) => t.piece === "Chambre").length, noms = [...new Set(tout.map((t) => PIECES[t.piece]).filter(Boolean))]; if (ch) noms.push(ch > 1 ? `${["deux", "trois", "quatre", "cinq"][ch - 2]} chambres` : "une chambre");
   return `${quand}, le soleil entre dans ${enumerer(noms)}, jusqu’à ${virgule(Math.max(...tout.map((t) => t.loin)), 1)}${NB}m des fenêtres.`;
 }
